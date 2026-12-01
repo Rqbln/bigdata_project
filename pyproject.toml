@@ -1,0 +1,11 @@
+[project]
+name = "openflights-pipeline"
+version = "1.0.0"
+description = "Pipeline big data OpenFlights sur Onyxia : S3 raw -> Spark silver -> DuckDB gold -> vérification indépendante"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.5,<2",
+]
+
+[tool.uv]
+package = false

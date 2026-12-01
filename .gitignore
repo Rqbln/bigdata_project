@@ -1,0 +1,10 @@
+# environnements et caches
+.venv/
+__pycache__/
+.cache/
+*.duckdb
+*.stderr.log
+# identifiants : ne jamais versionner
+s3.env
+*.env
+.DS_Store
