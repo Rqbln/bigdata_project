@@ -17,11 +17,10 @@
   table { border-collapse: collapse; width: 100%; margin: 2pt 0 5pt; font-size: 7.7pt; break-inside: avoid; }
   th, td { border: 1px solid #ccd3db; padding: 1.6pt 3pt; vertical-align: top; text-align: left; }
   th { background: #eef2f6; font-weight: 600; }
-  td.n, th.n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   code { font-family: Menlo, Consolas, monospace; font-size: 7.6pt; background: #f3f5f7; padding: 0 1.5pt; border-radius: 2px; }
   .cap { font-size: 7.6pt; color: #555; margin: -2pt 0 5pt; }
   .box { border-left: 3px solid #2f6db3; background: #f4f8fc; padding: 3pt 6pt; margin: 3pt 0 5pt; }
-  .todo { color: #a33; font-weight: 600; }
   svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .two { display: flex; gap: 8pt; } .two > div { flex: 1; }
 </style>
@@ -39,10 +38,10 @@ Dépôt Git : <b>https://github.com/Rqbln/bigdata_project</b> · Namespace Onyxi
 <p><b>Source et justification.</b> Nous utilisons la base <a href="https://openflights.org/data.php">OpenFlights</a> (dépôt <code>jpatokal/openflights</code>, commit <code>ca55d41</code>), sous licence Open Database License 1.0 (contenus sous DbCL 1.0), téléchargée le 2026-12-01. Ce jeu de données diffère de ceux des modules (utilisateurs et commandes générés avec Faker). Il est public, pèse <b>3 907 258 octets</b> (dans la fourchette 1 à 5 Mo) et impose de vraies jointures entre quatre fichiers. Il comporte des défauts de qualité réels (section 3). Enfin, il permet une vérification externe : l'éditeur publie lui-même « 67663 routes […] on 548 airlines ». Le format est un CSV sans en-tête, encodé en UTF-8, où <code>\N</code> désigne une valeur manquante.</p>
 <table>
 <tr><th>Fichier</th><th class="n">Lignes</th><th class="n">Octets</th><th>Schéma (colonnes utilisées en gras)</th></tr>
-<tr><td><code>routes.dat</code></td><td class="n">67 663</td><td class="n">2 377 148</td><td><b>airline, airline_id, src, src_id, dst, dst_id, codeshare</b>, stops, equipment. Une ligne = une compagnie × un couple origine-destination.</td></tr>
-<tr><td><code>airports.dat</code></td><td class="n">7 698</td><td class="n">1 127 225</td><td><b>airport_id, name, city, country, iata, icao, latitude, longitude</b>, altitude, utc_offset, dst, tz_database, type, source</td></tr>
-<tr><td><code>airlines.dat</code></td><td class="n">6 162</td><td class="n">396 896</td><td><b>airline_id, name</b>, alias, <b>iata</b>, icao, callsign, <b>country, active</b></td></tr>
-<tr><td><code>countries.dat</code></td><td class="n">261</td><td class="n">5 989</td><td><b>name, iso_code</b>, dafif_code</td></tr>
+<tr><td><code>routes.dat</code></td><td class="n">67&nbsp;663</td><td class="n">2&nbsp;377&nbsp;148</td><td><b>airline, airline_id, src, src_id, dst, dst_id, codeshare</b>, stops, equipment. Une ligne = une compagnie × un couple origine-destination.</td></tr>
+<tr><td><code>airports.dat</code></td><td class="n">7&nbsp;698</td><td class="n">1&nbsp;127&nbsp;225</td><td><b>airport_id, name, city, country, iata, icao, latitude, longitude</b>, altitude, utc_offset, dst, tz_database, type, source</td></tr>
+<tr><td><code>airlines.dat</code></td><td class="n">6&nbsp;162</td><td class="n">396&nbsp;896</td><td><b>airline_id, name</b>, alias, <b>iata</b>, icao, callsign, <b>country, active</b></td></tr>
+<tr><td><code>countries.dat</code></td><td class="n">261</td><td class="n">5&nbsp;989</td><td><b>name, iso_code</b>, dafif_code</td></tr>
 </table>
 
 <h2>2. Chaîne de traitement et choix techniques</h2>
@@ -85,22 +84,22 @@ Dépôt Git : <b>https://github.com/Rqbln/bigdata_project</b> · Namespace Onyxi
 <table>
 <tr><th style="width:15%">Étape</th><th style="width:24%">Choix</th><th>Alternatives écartées et raisons (mesures : tableau 2)</th></tr>
 <tr><td>Ingestion</td><td>Job Kubernetes (<code>limits.cpu</code> 500m), source figée par commit et SHA-256, Secret STS éphémère</td><td>Le <i>ConfigMap</i> de données du TP 03 est écarté : <code>routes.dat</code> (2,38 Mo) dépasse la limite de 1 MiB d'un ConfigMap. Le téléversement manuel est écarté car non traçable. Le même script sert de repli automatique depuis le service si le Job échoue (quota, réseau).</td></tr>
-<tr><td>Format</td><td>Parquet (Snappy), un fichier par table</td><td>CSV écarté : à contenu égal, le Parquet pèse 21 % du CSV et la requête DuckDB est 9 fois plus rapide (0,013 s contre 0,118 s). Le partitionnement fin est écarté : à 0,4 Mo, il ne produirait que des petits fichiers sur S3.</td></tr>
-<tr><td>Silver</td><td>Spark 4.1 en <code>local[*]</code> dans le service</td><td>À 3,9 Mo, DuckDB ferait mieux (démarrage 0,04 s contre 2,7 s pour Spark). Nous gardons Spark pour la couche dont le volume croît avec les données : les jointures broadcast, les fenêtres et le <code>try_cast</code> se transposent sans changement à un cluster (section 5). Spark sur Kubernetes (exécuteurs en pods) est écarté : le service occupe déjà 3 des 4 CPU du quota.</td></tr>
-<tr><td>Gold</td><td>DuckDB, SQL versionné</td><td>Spark est 5 à 16 fois plus lent sur ces agrégats. pandas aurait ajouté une dépendance sans gain. Iceberg + Polaris + Trino sont écartés : un seul écrivain batch, aucune évolution de schéma, et trois services supplémentaires qui ne tiennent pas dans le quota restant (1 CPU). L'écrasement idempotent du Parquet suffit.</td></tr>
+<tr><td>Format</td><td>Parquet (Snappy), un fichier par table</td><td>CSV écarté : à contenu égal, le Parquet pèse 21 % du CSV et la requête DuckDB sur Onyxia est 1,9 fois plus rapide (0,263 s contre 0,490 s) ; l'écart est limité par la latence du S3 distant. Le partitionnement fin est écarté : à 0,4 Mo, il ne produirait que des petits fichiers sur S3.</td></tr>
+<tr><td>Silver</td><td>Spark 4.1 en <code>local[*]</code> dans le service</td><td>À 3,9 Mo, DuckDB ferait mieux (démarrage mesuré sur Onyxia : 0,11 s contre 6,9 s pour Spark). Nous gardons Spark pour la couche dont le volume croît avec les données : les jointures broadcast, les fenêtres et le <code>try_cast</code> se transposent sans changement à un cluster (section 5). Spark sur Kubernetes (exécuteurs en pods) est écarté : le service occupe déjà 3 des 4 CPU du quota.</td></tr>
+<tr><td>Gold</td><td>DuckDB, SQL versionné</td><td>Sur Onyxia, Spark est 2,4 à 4,9 fois plus lent sur ces agrégats. pandas aurait ajouté une dépendance sans gain. Iceberg + Polaris + Trino sont écartés : un seul écrivain batch, aucune évolution de schéma, et trois services supplémentaires qui ne tiennent pas dans le quota restant (1 CPU). L'écrasement idempotent du Parquet suffit.</td></tr>
 <tr><td>Vérification</td><td>Python bibliothèque standard</td><td>Revérifier avec Spark ou DuckDB aurait partagé les mêmes hypothèses de lecture (<code>\N</code>, guillemets). Ici, l'analyse CSV, les jointures et la distance (Vincenty, ellipsoïde WGS84) sont réimplémentées.</td></tr>
 </table>
 
 <table>
-<tr><th>Requête « routes et destinations distinctes par aéroport, top 10 », médiane de 5 exécutions</th><th class="n">Spark local[*]</th><th class="n">DuckDB</th><th class="n">Python stdlib</th></tr>
-<tr><td>Démarrage du moteur (s)</td><td class="n">2,66</td><td class="n">0,038</td><td class="n">0</td></tr>
-<tr><td><code>routes.dat</code> CSV lu sur S3 (s)</td><td class="n">0,225</td><td class="n">0,118</td><td class="n">0,045 (local)</td></tr>
-<tr><td>Même contenu en Parquet sur S3 (s) : 0,49 Mo contre 2,38 Mo</td><td class="n">0,200</td><td class="n">0,013</td><td class="n">-</td></tr>
-<tr><td>Silver x1 : 66 770 lignes, 0,4 Mo (s)</td><td class="n">0,180</td><td class="n">0,011</td><td class="n">-</td></tr>
-<tr><td>Silver x10 : 667 700 lignes, 3,8 Mo (s)</td><td class="n">0,304</td><td class="n">0,040</td><td class="n">-</td></tr>
-<tr><td>Silver x100 : 6 677 000 lignes, 44,2 Mo (s)</td><td class="n">0,716</td><td class="n">0,152</td><td class="n">-</td></tr>
+<tr><th>Requête « routes et destinations distinctes par aéroport, top 10 », médiane de 5 exécutions (3 pour x100)</th><th class="n">Spark local[*], 3 cœurs</th><th class="n">DuckDB</th><th class="n">Python stdlib</th></tr>
+<tr><td>Démarrage du moteur (s)</td><td class="n">6,92</td><td class="n">0,111</td><td class="n">0</td></tr>
+<tr><td><code>routes.dat</code> CSV lu sur S3 (s)</td><td class="n">1,157</td><td class="n">0,490</td><td class="n">0,229 (local)</td></tr>
+<tr><td>Même contenu en Parquet sur S3 (s) : 0,50 Mo contre 2,38 Mo</td><td class="n">1,088</td><td class="n">0,263</td><td class="n">-</td></tr>
+<tr><td>Silver x1 : 66 770 lignes, 0,4 Mo (s)</td><td class="n">0,935</td><td class="n">0,256</td><td class="n">-</td></tr>
+<tr><td>Silver x10 : 667 700 lignes, 3,8 Mo (s)</td><td class="n">1,293</td><td class="n">0,394</td><td class="n">-</td></tr>
+<tr><td>Silver x100 : 6 677 000 lignes, 44,2 Mo (s)</td><td class="n">5,692</td><td class="n">1,173</td><td class="n">-</td></tr>
 </table>
-<p class="cap">Tableau 2. Produit par <code>src/bench/</code> (<code>evidence/logs/bench.md</code>). <span class="todo">Valeurs provisoires de la répétition locale (Mac, 14 cœurs), à remplacer par celles de l'exécution Onyxia.</span></p>
+<p class="cap">Tableau 2. Mesures sur Onyxia, service <code>vscode-pyspark-894085-0</code>, 2026-12-01 17:17 UTC, produites par <code>src/bench/</code> (<code>evidence/logs/bench.md</code>, capture <code>09</code>). La répétition locale (Mac, 14 cœurs, S3 local) donnait des temps 3 à 20 fois plus courts : sur Onyxia, la latence du S3 distant domine.</p>
 
 <h2>3. Qualité des données : problèmes rencontrés et traitements</h2>
 <table>
@@ -137,16 +136,22 @@ Dépôt Git : <b>https://github.com/Rqbln/bigdata_project</b> · Namespace Onyxi
 <p><b>Limites.</b> Les routes datent de juin 2014, la source n'étant plus alimentée : le nouvel aéroport d'Istanbul et les effets de la pandémie n'apparaissent pas. Une route est un couple compagnie × origine-destination : ni fréquences, ni sièges, ni passagers, si bien qu'une liaison hebdomadaire compte autant qu'une liaison quotidienne. La distance est orthodromique, pas la distance réellement volée. Les 892 routes rejetées pour aéroport inconnu biaisent légèrement les compteurs (1,3 %). Enfin, OpenFlights traite certains territoires comme des pays : les routes Paris – La Réunion comptent comme internationales, ce qui explique que la France atteigne 115 « pays » étrangers.</p>
 
 <h2>5. Si le jeu de données était 100 fois plus grand (≈ 390 Mo, 6,8 millions de routes)</h2>
-<p>Nous l'avons mesuré en démultipliant le silver (×10 et ×100, identifiants décalés pour que le nombre de groupes croisse aussi). La requête de référence passe de 0,18 à 0,72 s pour Spark et de 0,011 à 0,15 s pour DuckDB. Spark amortit son coût fixe, DuckDB croît presque linéairement, et 6,7 millions de lignes (44 Mo de Parquet) tiennent encore largement dans un seul pod. Les choix de moteurs resteraient donc valables, avec des ajustements :</p>
+<p>Nous l'avons mesuré sur Onyxia en démultipliant le silver (×10 et ×100, identifiants décalés pour que le nombre de groupes croisse aussi). Pour 100 fois plus de lignes, la requête de référence passe de 0,94 à 5,69 s avec Spark (×6) et de 0,26 à 1,17 s avec DuckDB (×4,6). À ce volume, le coût fixe (démarrage, latence S3) pèse encore plus que le calcul, et 6,7 millions de lignes (44 Mo de Parquet) tiennent largement dans un seul pod de 3 CPU. Les choix de moteurs resteraient donc valables, avec des ajustements :</p>
 <ul>
 <li><b>Raw.</b> L'ingestion resterait un Job, avec un téléversement multipart. Il faudrait partitionner par <code>ingest_date</code> <i>et</i> par source, et contrôler l'intégrité fichier par fichier.</li>
 <li><b>Silver.</b> Il faudrait remplacer <code>coalesce(1)</code> par une répartition en fichiers d'environ 128 Mo (par exemple par pays d'origine). Les aéroports (≈ 1 Mo) restent diffusables en broadcast. Les rejets passeraient en écriture incrémentale. Avec un quota plus large, les exécuteurs Spark iraient sur Kubernetes.</li>
 <li><b>Gold.</b> DuckDB reste adapté jusqu'à quelques dizaines de Go par nœud. Au-delà, ou avec plusieurs écrivains et des chargements incrémentaux, Iceberg (instantanés, évolution de schéma) avec Polaris et Trino deviendrait pertinent.</li>
-<li><b>Vérification.</b> Le recalcul exhaustif en Python pur prendrait environ 100 fois plus de temps (≈ 5 s pour l’agrégat, environ 5 minutes avec Vincenty). Il faudrait passer à un échantillon stratifié, complété par un rapprochement exhaustif des compteurs avec un second moteur.</li>
+<li><b>Vérification.</b> Le recalcul exhaustif en Python pur prendrait environ 100 fois plus de temps (≈ 25 s pour l’agrégat contre 0,23 s aujourd’hui, une vingtaine de minutes pour l’ensemble du contrôle qui prend 14 s aujourd’hui). Il faudrait passer à un échantillon stratifié, complété par un rapprochement exhaustif des compteurs avec un second moteur.</li>
 </ul>
 
 <h2>6. Preuves d'exécution</h2>
-<p>Les captures se trouvent dans <code>evidence/</code>. Chacune montre le namespace <code>user-r-queriaux-ece</code> ainsi que la date et l'heure. <code>01</code> : service Onyxia. <code>02</code> : Job Kubernetes d'ingestion (pod <i>Completed</i>, SHA-256 OK). <code>03</code>, <code>05</code>, <code>07</code> : explorateur S3 des couches raw, silver et gold. <code>04</code> : exécution Spark et rapport qualité. <code>06</code> : résultats DuckDB. <code>08</code> : vérification 11/11. <code>09</code> : mesures. <code>10</code> : <code>kubectl get jobs,pods</code> et tailles par couche. Les traces complètes (<code>evidence/logs/01_ingest.log</code> à <code>06_evidence.log</code>) sont aussi copiées dans <code>s3://user-r-queriaux-ece/project/openflights/logs/</code>.</p>
+<p>Exécution complète le 2026-12-01 entre 17:12 et 17:18 UTC (commit <code>f5cd2ea</code>, environ 4 minutes hors mesures). Les captures sont dans <code>evidence/</code> ; chaque terminal affiche la date, l'hôte et le namespace <code>user-r-queriaux-ece</code>. <code>01</code> : service Onyxia et quota. <code>02</code> : Job Kubernetes d'ingestion (<i>Complete</i> en 39 s, pod <i>Completed</i> sur <code>compute-01</code>, SHA-256 OK). <code>03</code>, <code>05</code>, <code>07</code>, <code>12</code> : explorateur S3 d'Onyxia (raw, silver, gold, préfixe projet). <code>04</code> : Spark 4.1.1 et rapport qualité. <code>06</code> : résultats DuckDB. <code>08</code> : vérification 11/11. <code>09</code> : mesures. <code>10</code> : contenu daté de chaque couche S3 et <code>kubectl get jobs,pods</code>. <code>11</code> : interface web de Spark. Les traces complètes (<code>evidence/logs/</code>) sont aussi dans <code>s3://user-r-queriaux-ece/project/openflights/logs/</code>.</p>
+
+<div style="break-before: page"></div>
+<h2>Annexe : extraits des captures d'exécution sur Onyxia (dossier <code>evidence/</code>)</h2>
+<img src="img/02_ingest_job.png" style="width:100%; border:1px solid #ccd3db"><p class="cap">Capture 02 : étape <code>ingest</code> (2026-12-01 17:12 UTC, namespace <code>user-r-queriaux-ece</code>). Job Kubernetes <i>Complete</i>, pod <i>Completed</i> sur <code>compute-01</code>, SHA-256 OK, fichiers raw sur S3.</p>
+<img src="img/08_verify.png" style="width:100%; border:1px solid #ccd3db"><p class="cap">Capture 08 : vérification indépendante, 11 contrôles sur 11 réussis.</p>
+<img src="img/03_s3_raw.png" style="width:100%; border:1px solid #ccd3db"><p class="cap">Capture 03 : explorateur S3 d'Onyxia, bucket <code>user-r-queriaux-ece</code>, partition <code>raw/ingest_date=2026-12-01</code> (6 objets, 18:12 heure de Paris).</p>
 
 </body>
 </html>
