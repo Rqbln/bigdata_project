@@ -1,0 +1,54 @@
+{
+  "ingest_date": "2026-12-01",
+  "raw_path": "s3a://user-r-queriaux-ece/project/openflights/raw/ingest_date=2026-12-01",
+  "spark_version": "4.1.1",
+  "countries_raw_rows": 261,
+  "countries_malformed_rows": 0,
+  "countries_duplicate_names": 2,
+  "airports_raw_rows": 7698,
+  "airports_malformed_rows": 0,
+  "airports_lat_cast_failures": 0,
+  "airports_country_fixed_by_alias": 150,
+  "airports_country_unmapped": 0,
+  "airports_missing_iata": 1626,
+  "airports_missing_tz_database": 1021,
+  "airports_rejected": {
+    "null_island_0_0": 1
+  },
+  "airports_silver_rows": 7697,
+  "airlines_raw_rows": 6162,
+  "airlines_malformed_rows": 0,
+  "airlines_rejected": {
+    "sentinel_unknown_airline": 1
+  },
+  "airlines_silver_rows": 6161,
+  "airlines_iata_codes_shared_by_several_airlines": 320,
+  "routes_raw_rows": 67663,
+  "routes_malformed_rows": 0,
+  "routes_missing_airline_id": 479,
+  "routes_with_stops": 11,
+  "routes_codeshare": 14597,
+  "routes_rejected": {
+    "missing_airport_id": 423,
+    "unknown_airport_id": 469,
+    "self_loop": 1
+  },
+  "routes_silver_rows": 66770,
+  "routes_code_drift": 1048,
+  "routes_code_drift_examples": [
+    "IST -> ISL (354 routes)",
+    "INC -> None (65 routes)",
+    "ISB -> None (58 routes)",
+    "CGY -> None (7 routes)",
+    "PDG -> None (7 routes)"
+  ],
+  "routes_international": 34710,
+  "routes_null_country": 0,
+  "routes_distance_km": {
+    "min": 2.8,
+    "max": 16082.3,
+    "median": 1199.0
+  },
+  "check_routes_parquet_rows": 66770,
+  "duration_s": 60.4
+}

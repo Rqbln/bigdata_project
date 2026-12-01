@@ -1,0 +1,34 @@
+==================================================================
+Étape      : verify
+Date       : 2026-12-01 17:15:22 UTC (18:15:22 heure de Paris)
+Hôte       : vscode-pyspark-894085-0 | namespace : user-r-queriaux-ece | utilisateur : onyxia
+Bucket     : user-r-queriaux-ece | endpoint : https://s3.seaweedfs.adm.adaltas.cloud
+Partition  : ingest_date=2026-12-01 | commit : f5cd2ea
+==================================================================
+
+$ aws s3 cp --only-show-errors --recursive s3://user-r-queriaux-ece/project/openflights/raw/ingest_date=2026-12-01/ .cache/verify/raw/
+
+$ (cd .cache/verify/raw && { command -v sha256sum >/dev/null && sha256sum -c _MANIFEST.sha256 || shasum -a 256 -c _MANIFEST.sha256; })
+airports.dat: OK
+airlines.dat: OK
+routes.dat: OK
+countries.dat: OK
+
+$ python3 -I src/verify/verify_independent.py --raw .cache/verify/raw --gold .cache/verify/gold       --quality .cache/verify/quality_report.json --out evidence/logs/verification_report.json
+[PASS] Faits publiés : nombre de routes brutes (openflights.org) : attendu 67663 | obtenu 67663
+[PASS] Faits publiés : identifiants de compagnie distincts, \N compris (openflights.org) : attendu 548 | obtenu 548
+[PASS] Routes valides : recalcul indépendant = silver Spark : attendu 66770 | obtenu 66770
+[PASS] Routes rejetées par motif : recalcul = silver Spark : attendu {'missing_airport_id': 423, 'self_loop': 1, 'unknown_airport_id': 469} | obtenu {'missing_airport_id': 423, 'self_loop': 1, 'unknown_airport_id': 469}
+[PASS] airport_hubs : même ensemble d'aéroports : attendu 3199 | obtenu 3199
+[PASS] airport_hubs : 6 compteurs identiques sur toutes les lignes (aéroports en écart) : attendu 0 | obtenu 0
+[PASS] airport_hubs : écart max sur la distance médiane (km, tolérance arrondi 0,1) : attendu <= 0.1 | obtenu 0.05
+[PASS] Top 10 des hubs par routes : même liste et même ordre : attendu ['ATL', 'ORD', 'PEK', 'LHR', 'CDG', 'FRA', 'LAX', 'DFW', 'JFK', 'AMS'] | obtenu ['ATL', 'ORD', 'PEK', 'LHR', 'CDG', 'FRA', 'LAX', 'DFW', 'JFK', 'AMS']
+[PASS] country_connectivity : routes et routes internationales identiques (pays en écart) : attendu 0 | obtenu 0
+[PASS] airline_network : nombre de routes par compagnie identique : attendu True | obtenu True
+[PASS] Haversine (sphère) vs Vincenty (WGS84) : écart relatif max < 0,6 % : attendu < 0.6 % | obtenu 0.559 % (médiane 0.159 %, n=66770)
+
+[verify] 11/11 vérifications réussies -> evidence/logs/verification_report.json
+
+$ aws s3 cp --only-show-errors evidence/logs/verification_report.json s3://user-r-queriaux-ece/project/openflights/verification/verification_report.json
+
+[verify] code retour 0, durée 14 s

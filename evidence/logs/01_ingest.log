@@ -1,0 +1,60 @@
+==================================================================
+Étape      : ingest
+Date       : 2026-12-01 17:12:21 UTC (18:12:21 heure de Paris)
+Hôte       : vscode-pyspark-894085-0 | namespace : user-r-queriaux-ece | utilisateur : onyxia
+Bucket     : user-r-queriaux-ece | endpoint : https://s3.seaweedfs.adm.adaltas.cloud
+Partition  : ingest_date=2026-12-01 | commit : f5cd2ea
+==================================================================
+
+$ kubectl get resourcequota
+NAME           REQUEST                                                                                         LIMIT                                        AGE
+onyxia-quota   count/pods: 2/8, requests.cpu: 50m/1, requests.memory: 200Mi/1Gi, requests.storage: 10Gi/20Gi   limits.cpu: 3/4, limits.memory: 3000Mi/4Gi   49d
+job.batch "openflights-ingest" deleted from user-r-queriaux-ece namespace
+
+$ kubectl create configmap ingest-script --from-file=src/ingest/ingest_raw.sh
+configmap/ingest-script created
+
+$ kubectl create configmap ingest-config --from-literal=LAB_BUCKET_NAME=user-r-queriaux-ece       --from-literal=INGEST_DATE=2026-12-01 --from-literal=PROJECT_PREFIX=project/openflights       --from-literal=AWS_ENDPOINT_URL=https://s3.seaweedfs.adm.adaltas.cloud --from-literal=AWS_DEFAULT_REGION=us-east-1
+configmap/ingest-config created
+
+$ kubectl create secret generic s3-credentials --from-env-file=<fichier temporaire>
+secret/s3-credentials created
+
+$ kubectl apply -f k8s/job-ingest-raw.yaml
+job.batch/openflights-ingest created
+
+$ kubectl get job openflights-ingest -o wide
+NAME                 STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES                  SELECTOR
+openflights-ingest   Complete   1/1           39s        42s   ingest       amazon/aws-cli:2.42.7   batch.kubernetes.io/controller-uid=2b55abfa-254e-442c-b7d7-9a431afcdb00
+
+$ kubectl get pods -l app.kubernetes.io/component=ingest-raw -o wide
+NAME                       READY   STATUS      RESTARTS   AGE   IP           NODE         NOMINATED NODE   READINESS GATES
+openflights-ingest-lsws5   0/1     Completed   0          42s   10.0.6.232   compute-01   <none>           <none>
+
+$ kubectl logs job/openflights-ingest --tail=50
+[ingest] 2026-12-01 17:12:24 UTC | hôte openflights-ingest-lsws5 | source https://raw.githubusercontent.com/jpatokal/openflights/ca55d419b8897f9e12891a9cc0ab4bc45c8b7346/data
+airports.dat: OK
+airlines.dat: OK
+routes.dat: OK
+countries.dat: OK
+[ingest] taille brute totale : 3907258 octets
+2026-12-01 17:12:54        315 _MANIFEST.sha256
+2026-12-01 17:12:49        376 _SOURCE.json
+2026-12-01 17:12:34     396896 airlines.dat
+2026-12-01 17:12:29    1127225 airports.dat
+2026-12-01 17:12:44       5989 countries.dat
+2026-12-01 17:12:39    2377148 routes.dat
+[ingest] OK -> s3://user-r-queriaux-ece/project/openflights/raw/ingest_date=2026-12-01
+secret "s3-credentials" deleted from user-r-queriaux-ece namespace
+configmap "ingest-config" deleted from user-r-queriaux-ece namespace
+configmap "ingest-script" deleted from user-r-queriaux-ece namespace
+
+$ aws s3 ls s3://user-r-queriaux-ece/project/openflights/raw/ingest_date=2026-12-01/
+2026-12-01 17:12:54        315 _MANIFEST.sha256
+2026-12-01 17:12:49        376 _SOURCE.json
+2026-12-01 17:12:34     396896 airlines.dat
+2026-12-01 17:12:29    1127225 airports.dat
+2026-12-01 17:12:44       5989 countries.dat
+2026-12-01 17:12:39    2377148 routes.dat
+
+[ingest] code retour 0, durée 45 s

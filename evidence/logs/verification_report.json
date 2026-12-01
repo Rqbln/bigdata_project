@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "check": "Faits publiés : nombre de routes brutes (openflights.org)",
+      "expected": 67663,
+      "actual": 67663,
+      "status": "PASS"
+    },
+    {
+      "check": "Faits publiés : identifiants de compagnie distincts, \\N compris (openflights.org)",
+      "expected": 548,
+      "actual": 548,
+      "status": "PASS"
+    },
+    {
+      "check": "Routes valides : recalcul indépendant = silver Spark",
+      "expected": 66770,
+      "actual": 66770,
+      "status": "PASS"
+    },
+    {
+      "check": "Routes rejetées par motif : recalcul = silver Spark",
+      "expected": {
+        "missing_airport_id": 423,
+        "self_loop": 1,
+        "unknown_airport_id": 469
+      },
+      "actual": {
+        "missing_airport_id": 423,
+        "self_loop": 1,
+        "unknown_airport_id": 469
+      },
+      "status": "PASS"
+    },
+    {
+      "check": "airport_hubs : même ensemble d'aéroports",
+      "expected": 3199,
+      "actual": 3199,
+      "status": "PASS"
+    },
+    {
+      "check": "airport_hubs : 6 compteurs identiques sur toutes les lignes (aéroports en écart)",
+      "expected": 0,
+      "actual": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "airport_hubs : écart max sur la distance médiane (km, tolérance arrondi 0,1)",
+      "expected": "<= 0.1",
+      "actual": 0.05,
+      "status": "PASS"
+    },
+    {
+      "check": "Top 10 des hubs par routes : même liste et même ordre",
+      "expected": [
+        "ATL",
+        "ORD",
+        "PEK",
+        "LHR",
+        "CDG",
+        "FRA",
+        "LAX",
+        "DFW",
+        "JFK",
+        "AMS"
+      ],
+      "actual": [
+        "ATL",
+        "ORD",
+        "PEK",
+        "LHR",
+        "CDG",
+        "FRA",
+        "LAX",
+        "DFW",
+        "JFK",
+        "AMS"
+      ],
+      "status": "PASS"
+    },
+    {
+      "check": "country_connectivity : routes et routes internationales identiques (pays en écart)",
+      "expected": 0,
+      "actual": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "airline_network : nombre de routes par compagnie identique",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "check": "Haversine (sphère) vs Vincenty (WGS84) : écart relatif max < 0,6 %",
+      "expected": "< 0.6 %",
+      "actual": "0.559 % (médiane 0.159 %, n=66770)",
+      "status": "PASS"
+    }
+  ],
+  "passed": 11,
+  "failed": 0
+}

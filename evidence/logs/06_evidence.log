@@ -1,0 +1,106 @@
+==================================================================
+Étape      : evidence
+Date       : 2026-12-01 17:18:20 UTC (18:18:20 heure de Paris)
+Hôte       : vscode-pyspark-894085-0 | namespace : user-r-queriaux-ece | utilisateur : onyxia
+Bucket     : user-r-queriaux-ece | endpoint : https://s3.seaweedfs.adm.adaltas.cloud
+Partition  : ingest_date=2026-12-01 | commit : f5cd2ea
+==================================================================
+
+$ aws s3 ls s3://user-r-queriaux-ece/project/openflights/
+                           PRE bench/
+                           PRE gold/
+                           PRE logs/
+                           PRE raw/
+                           PRE silver/
+                           PRE verification/
+
+$ aws s3 ls --recursive --human-readable --summarize s3://user-r-queriaux-ece/project/openflights/raw/ | tail -n 40
+2026-12-01 17:12:54  315 Bytes project/openflights/raw/ingest_date=2026-12-01/_MANIFEST.sha256
+2026-12-01 17:12:49  376 Bytes project/openflights/raw/ingest_date=2026-12-01/_SOURCE.json
+2026-12-01 17:12:34  387.6 KiB project/openflights/raw/ingest_date=2026-12-01/airlines.dat
+2026-12-01 17:12:29    1.1 MiB project/openflights/raw/ingest_date=2026-12-01/airports.dat
+2026-12-01 17:12:44    5.8 KiB project/openflights/raw/ingest_date=2026-12-01/countries.dat
+2026-12-01 17:12:39    2.3 MiB project/openflights/raw/ingest_date=2026-12-01/routes.dat
+
+Total Objects: 6
+   Total Size: 3.7 MiB
+
+$ aws s3 ls --recursive --human-readable --summarize s3://user-r-queriaux-ece/project/openflights/silver/ | tail -n 40
+2026-12-01 17:14:33    1.5 KiB project/openflights/silver/_quality/quality_report.json
+2026-12-01 17:14:27    0 Bytes project/openflights/silver/_rejected/airlines/
+2026-12-01 17:14:28   11.6 KiB project/openflights/silver/_rejected/airlines/_SUCCESS
+2026-12-01 17:14:28    2.3 KiB project/openflights/silver/_rejected/airlines/part-00000-f7ab2dd4-b6bd-4998-94e9-85b70c5959c8-c000.snappy.parquet
+2026-12-01 17:14:26    0 Bytes project/openflights/silver/_rejected/airports/
+2026-12-01 17:14:27   11.5 KiB project/openflights/silver/_rejected/airports/_SUCCESS
+2026-12-01 17:14:27    4.8 KiB project/openflights/silver/_rejected/airports/part-00000-40c73ac4-3f37-4513-a6bf-85b64209d8a7-c000.snappy.parquet
+2026-12-01 17:14:29    0 Bytes project/openflights/silver/_rejected/routes/
+2026-12-01 17:14:30   11.6 KiB project/openflights/silver/_rejected/routes/_SUCCESS
+2026-12-01 17:14:30   17.3 KiB project/openflights/silver/_rejected/routes/part-00000-cc3d0ae6-244a-4dd2-ace9-cff89e6df7dd-c000.snappy.parquet
+2026-12-01 17:14:20    0 Bytes project/openflights/silver/airlines/
+2026-12-01 17:14:21   11.5 KiB project/openflights/silver/airlines/_SUCCESS
+2026-12-01 17:14:21  187.6 KiB project/openflights/silver/airlines/part-00000-2d407d55-d0f2-4ac5-8856-0f8c47cf4550-c000.snappy.parquet
+2026-12-01 17:14:17    0 Bytes project/openflights/silver/airports/
+2026-12-01 17:14:20   11.5 KiB project/openflights/silver/airports/_SUCCESS
+2026-12-01 17:14:20  451.6 KiB project/openflights/silver/airports/part-00000-0c675b08-8ee2-4593-87e2-bf5488b63c01-c000.snappy.parquet
+2026-12-01 17:14:22    0 Bytes project/openflights/silver/countries/
+2026-12-01 17:14:23   11.5 KiB project/openflights/silver/countries/_SUCCESS
+2026-12-01 17:14:23    7.9 KiB project/openflights/silver/countries/part-00000-9177ccb2-61ed-44cb-a11b-05b171d7e604-c000.snappy.parquet
+2026-12-01 17:14:23    0 Bytes project/openflights/silver/routes/
+2026-12-01 17:14:26   11.5 KiB project/openflights/silver/routes/_SUCCESS
+2026-12-01 17:14:26    1.4 MiB project/openflights/silver/routes/part-00000-10c9e048-d72f-4a72-bc6e-c4e6e54fa18a-c000.snappy.parquet
+
+Total Objects: 22
+   Total Size: 2.1 MiB
+
+$ aws s3 ls --recursive --human-readable --summarize s3://user-r-queriaux-ece/project/openflights/gold/ | tail -n 40
+2026-12-01 17:14:59   42.9 KiB project/openflights/gold/airline_network.csv
+2026-12-01 17:14:59   32.2 KiB project/openflights/gold/airline_network.parquet
+2026-12-01 17:14:58  342.7 KiB project/openflights/gold/airport_hubs.csv
+2026-12-01 17:14:58  195.4 KiB project/openflights/gold/airport_hubs.parquet
+2026-12-01 17:14:59    9.4 KiB project/openflights/gold/country_connectivity.csv
+2026-12-01 17:14:58   10.1 KiB project/openflights/gold/country_connectivity.parquet
+
+Total Objects: 6
+   Total Size: 632.7 KiB
+
+$ aws s3 ls --recursive --human-readable --summarize s3://user-r-queriaux-ece/project/openflights/verification/ | tail -n 40
+2026-12-01 17:15:36    2.4 KiB project/openflights/verification/verification_report.json
+
+Total Objects: 1
+   Total Size: 2.4 KiB
+
+$ aws s3 ls --recursive --human-readable --summarize s3://user-r-queriaux-ece/project/openflights/bench/ | tail -n 40
+2026-12-01 17:16:28    0 Bytes project/openflights/bench/routes_raw_parquet/
+2026-12-01 17:16:31   11.5 KiB project/openflights/bench/routes_raw_parquet/_SUCCESS
+2026-12-01 17:16:31  479.3 KiB project/openflights/bench/routes_raw_parquet/part-00000-6d84f4d9-3f57-4432-9a54-3eaf3713cacd-c000.snappy.parquet
+2026-12-01 17:16:39    0 Bytes project/openflights/bench/routes_x1/
+2026-12-01 17:16:40   11.5 KiB project/openflights/bench/routes_x1/_SUCCESS
+2026-12-01 17:16:40  406.5 KiB project/openflights/bench/routes_x1/part-00000-7fe74b2c-51e6-4ea9-bae2-272b7a0dc2ac-c000.snappy.parquet
+2026-12-01 17:16:47    0 Bytes project/openflights/bench/routes_x10/
+2026-12-01 17:16:50   11.6 KiB project/openflights/bench/routes_x10/_SUCCESS
+2026-12-01 17:16:50    3.6 MiB project/openflights/bench/routes_x10/part-00000-79a35dac-01a9-417b-984e-5b651d152c19-c000.snappy.parquet
+2026-12-01 17:17:02    0 Bytes project/openflights/bench/routes_x100/
+2026-12-01 17:17:14   12.6 KiB project/openflights/bench/routes_x100/_SUCCESS
+2026-12-01 17:17:14    4.3 MiB project/openflights/bench/routes_x100/part-00000-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.2 MiB project/openflights/bench/routes_x100/part-00001-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.3 MiB project/openflights/bench/routes_x100/part-00002-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.2 MiB project/openflights/bench/routes_x100/part-00003-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.1 MiB project/openflights/bench/routes_x100/part-00004-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.2 MiB project/openflights/bench/routes_x100/part-00005-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.1 MiB project/openflights/bench/routes_x100/part-00006-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.3 MiB project/openflights/bench/routes_x100/part-00007-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.2 MiB project/openflights/bench/routes_x100/part-00008-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+2026-12-01 17:17:14    4.2 MiB project/openflights/bench/routes_x100/part-00009-a1615bb1-99b4-4a79-a9bd-1f2d0c87a446-c000.snappy.parquet
+
+Total Objects: 21
+   Total Size: 46.7 MiB
+
+$ kubectl get jobs,pods -o wide
+NAME                           STATUS     COMPLETIONS   DURATION   AGE    CONTAINERS   IMAGES                  SELECTOR
+job.batch/openflights-ingest   Complete   1/1           39s        6m9s   ingest       amazon/aws-cli:2.42.7   batch.kubernetes.io/controller-uid=2b55abfa-254e-442c-b7d7-9a431afcdb00
+
+NAME                           READY   STATUS      RESTARTS        AGE    IP           NODE         NOMINATED NODE   READINESS GATES
+pod/openflights-ingest-lsws5   0/1     Completed   0               6m9s   10.0.6.232   compute-01   <none>           <none>
+pod/vscode-pyspark-894085-0    1/1     Running     3 (5d16h ago)   7d7h   10.0.6.24    compute-01   <none>           <none>
+
+[evidence] code retour 0, durée 11 s

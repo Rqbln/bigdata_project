@@ -1,0 +1,33 @@
+{
+  "engine": "spark",
+  "version": "4.1.1",
+  "master": "local[*]",
+  "cores": 3,
+  "startup_s": 6.92,
+  "runs": 5,
+  "raw_csv_bytes": 2377148,
+  "q_raw_csv_s": 1.157,
+  "raw_to_parquet_write_s": 4.117,
+  "raw_parquet_bytes": 502577,
+  "q_raw_parquet_s": 1.088,
+  "scales": {
+    "x1": {
+      "rows": 66770,
+      "bytes": 428126,
+      "write_s": 2.84,
+      "q_s": 0.935
+    },
+    "x10": {
+      "rows": 667700,
+      "bytes": 3831778,
+      "write_s": 4.23,
+      "q_s": 1.293
+    },
+    "x100": {
+      "rows": 6677000,
+      "bytes": 44162578,
+      "write_s": 16.22,
+      "q_s": 5.692
+    }
+  }
+}

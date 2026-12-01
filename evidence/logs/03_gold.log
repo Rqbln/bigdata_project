@@ -1,0 +1,181 @@
+==================================================================
+Étape      : gold
+Date       : 2026-12-01 17:14:55 UTC (18:14:55 heure de Paris)
+Hôte       : vscode-pyspark-894085-0 | namespace : user-r-queriaux-ece | utilisateur : onyxia
+Bucket     : user-r-queriaux-ece | endpoint : https://s3.seaweedfs.adm.adaltas.cloud
+Partition  : ingest_date=2026-12-01 | commit : f5cd2ea
+==================================================================
+
+$ uv run --frozen python src/gold/gold.py
+Using CPython 3.13.15 interpreter at: /opt/python/bin/python3.13
+Creating virtual environment at: .venv
+Installed 1 package in 11ms
+[gold] DuckDB v1.5.6 | silver s3://user-r-queriaux-ece/project/openflights/silver
+[gold] silver.routes : 66770 lignes
+[gold] silver.airports : 7697 lignes
+[gold] silver.airlines : 6161 lignes
+[gold] 01_airport_hubs.sql exécuté en 0.102 s
+[gold] 02_country_connectivity.sql exécuté en 0.064 s
+[gold] 03_airline_network.sql exécuté en 0.079 s
+[gold] airport_hubs : 3199 lignes -> s3://user-r-queriaux-ece/project/openflights/gold/airport_hubs.{parquet,csv}
+[gold] country_connectivity : 225 lignes -> s3://user-r-queriaux-ece/project/openflights/gold/country_connectivity.{parquet,csv}
+[gold] airline_network : 546 lignes -> s3://user-r-queriaux-ece/project/openflights/gold/airline_network.{parquet,csv}
+
+### Top 10 des hubs par nombre de routes au départ
+┌───────┬─────────┬───────────┬──────────────────────────────────────────────────┬─────────┬────────────┬──────────────┬───────────────────┬───────┬─────────┬─────────┬──────────┐
+│  rk   │  iata   │ code_2014 │                       name                       │   cc    │ routes_out │ destinations │ foreign_countries │ rk_op │ rk_dest │ rk_ctry │ intl_pct │
+│ int64 │ varchar │  varchar  │                     varchar                      │ varchar │   int64    │    int64     │       int64       │ int64 │  int64  │  int64  │  double  │
+├───────┼─────────┼───────────┼──────────────────────────────────────────────────┼─────────┼────────────┼──────────────┼───────────────────┼───────┼─────────┼─────────┼──────────┤
+│     1 │ ATL     │ ATL       │ Hartsfield Jackson Atlanta International Airport │ US      │        915 │          217 │                42 │    17 │       5 │      34 │     17.5 │
+│     2 │ ORD     │ ORD       │ Chicago O'Hare International Airport             │ US      │        558 │          206 │                35 │    20 │       6 │      55 │     31.9 │
+│     3 │ PEK     │ PEK       │ Beijing Capital International Airport            │ CN      │        531 │          204 │                51 │     1 │       7 │      21 │     38.4 │
+│     4 │ LHR     │ LHR       │ London Heathrow Airport                          │ GB      │        525 │          170 │                76 │     9 │      12 │       6 │     94.7 │
+│     5 │ CDG     │ CDG       │ Charles de Gaulle International Airport          │ FR      │        524 │          237 │               104 │     2 │       2 │       1 │     92.6 │
+│     6 │ FRA     │ FRA       │ Frankfurt am Main Airport                        │ DE      │        497 │          239 │                92 │     3 │       1 │       2 │     96.2 │
+│     7 │ LAX     │ LAX       │ Los Angeles International Airport                │ US      │        489 │          148 │                34 │    17 │      23 │      58 │     39.3 │
+│     8 │ DFW     │ DFW       │ Dallas Fort Worth International Airport          │ US      │        469 │          187 │                27 │     8 │       9 │      88 │     29.6 │
+│     9 │ JFK     │ JFK       │ John F Kennedy International Airport             │ US      │        456 │          162 │                70 │     7 │      17 │       7 │     64.5 │
+│    10 │ AMS     │ AMS       │ Amsterdam Airport Schiphol                       │ NL      │        453 │          232 │                79 │    12 │       3 │       5 │    100.0 │
+└───────┴─────────┴───────────┴──────────────────────────────────────────────────┴─────────┴────────────┴──────────────┴───────────────────┴───────┴─────────┴─────────┴──────────┘
+  10 rows                                                                                                                                                              12 columns
+
+
+### Top 10 par routes opérées (hors partage de code)
+┌───────┬─────────┬───────────┬─────────────────────────────────────────┬─────────┬─────────────────┬────────────┬─────────────┐
+│  rk   │  iata   │ code_2014 │                  name                   │   cc    │ operated_routes │ routes_out │ rank_routes │
+│ int64 │ varchar │  varchar  │                 varchar                 │ varchar │      int64      │   int64    │    int64    │
+├───────┼─────────┼───────────┼─────────────────────────────────────────┼─────────┼─────────────────┼────────────┼─────────────┤
+│     1 │ PEK     │ PEK       │ Beijing Capital International Airport   │ CN      │             407 │        531 │           3 │
+│     2 │ CDG     │ CDG       │ Charles de Gaulle International Airport │ FR      │             369 │        524 │           5 │
+│     3 │ FRA     │ FRA       │ Frankfurt am Main Airport               │ DE      │             347 │        497 │           6 │
+│     4 │ PVG     │ PVG       │ Shanghai Pudong International Airport   │ CN      │             345 │        407 │          11 │
+│     5 │ ISL     │ IST       │ Atatürk International Airport           │ TR      │             335 │        354 │          19 │
+│     6 │ LGW     │ LGW       │ London Gatwick Airport                  │ GB      │             329 │        356 │          18 │
+│     7 │ JFK     │ JFK       │ John F Kennedy International Airport    │ US      │             327 │        456 │           9 │
+│     8 │ DFW     │ DFW       │ Dallas Fort Worth International Airport │ US      │             326 │        469 │           8 │
+│     9 │ LHR     │ LHR       │ London Heathrow Airport                 │ GB      │             323 │        525 │           4 │
+│    10 │ HKG     │ HKG       │ Hong Kong International Airport         │ HK      │             318 │        354 │          19 │
+└───────┴─────────┴───────────┴─────────────────────────────────────────┴─────────┴─────────────────┴────────────┴─────────────┘
+  10 rows                                                                                                            8 columns
+
+
+### Top 10 par destinations distinctes
+┌───────┬─────────┬───────────┬──────────────────────────────────────────────────┬─────────┬──────────────┬────────────┬─────────────┐
+│  rk   │  iata   │ code_2014 │                       name                       │   cc    │ destinations │ routes_out │ rank_routes │
+│ int64 │ varchar │  varchar  │                     varchar                      │ varchar │    int64     │   int64    │    int64    │
+├───────┼─────────┼───────────┼──────────────────────────────────────────────────┼─────────┼──────────────┼────────────┼─────────────┤
+│     1 │ FRA     │ FRA       │ Frankfurt am Main Airport                        │ DE      │          239 │        497 │           6 │
+│     2 │ CDG     │ CDG       │ Charles de Gaulle International Airport          │ FR      │          237 │        524 │           5 │
+│     3 │ AMS     │ AMS       │ Amsterdam Airport Schiphol                       │ NL      │          232 │        453 │          10 │
+│     4 │ ISL     │ IST       │ Atatürk International Airport                    │ TR      │          224 │        354 │          19 │
+│     5 │ ATL     │ ATL       │ Hartsfield Jackson Atlanta International Airport │ US      │          217 │        915 │           1 │
+│     6 │ ORD     │ ORD       │ Chicago O'Hare International Airport             │ US      │          206 │        558 │           2 │
+│     7 │ PEK     │ PEK       │ Beijing Capital International Airport            │ CN      │          204 │        531 │           3 │
+│     8 │ MUC     │ MUC       │ Munich Airport                                   │ DE      │          191 │        368 │          14 │
+│     9 │ DFW     │ DFW       │ Dallas Fort Worth International Airport          │ US      │          187 │        469 │           8 │
+│     9 │ DME     │ DME       │ Domodedovo International Airport                 │ RU      │          187 │        322 │          27 │
+└───────┴─────────┴───────────┴──────────────────────────────────────────────────┴─────────┴──────────────┴────────────┴─────────────┘
+  10 rows                                                                                                                  8 columns
+
+
+### Top 10 par pays étrangers desservis
+┌───────┬─────────┬───────────┬─────────────────────────────────────────┬─────────┬───────────────────┬────────────┬─────────────┐
+│  rk   │  iata   │ code_2014 │                  name                   │   cc    │ foreign_countries │ routes_out │ rank_routes │
+│ int64 │ varchar │  varchar  │                 varchar                 │ varchar │       int64       │   int64    │    int64    │
+├───────┼─────────┼───────────┼─────────────────────────────────────────┼─────────┼───────────────────┼────────────┼─────────────┤
+│     1 │ CDG     │ CDG       │ Charles de Gaulle International Airport │ FR      │               104 │        524 │           5 │
+│     2 │ FRA     │ FRA       │ Frankfurt am Main Airport               │ DE      │                92 │        497 │           6 │
+│     3 │ ISL     │ IST       │ Atatürk International Airport           │ TR      │                90 │        354 │          19 │
+│     4 │ DXB     │ DXB       │ Dubai International Airport             │ AE      │                85 │        350 │          21 │
+│     5 │ AMS     │ AMS       │ Amsterdam Airport Schiphol              │ NL      │                79 │        453 │          10 │
+│     6 │ LHR     │ LHR       │ London Heathrow Airport                 │ GB      │                76 │        525 │           4 │
+│     7 │ JFK     │ JFK       │ John F Kennedy International Airport    │ US      │                70 │        456 │           9 │
+│     8 │ FCO     │ FCO       │ Leonardo da Vinci–Fiumicino Airport     │ IT      │                69 │        331 │          23 │
+│     9 │ DOH     │ DOH       │ Hamad International Airport             │ QA      │                62 │        188 │          78 │
+│     9 │ LGW     │ LGW       │ London Gatwick Airport                  │ GB      │                62 │        356 │          18 │
+└───────┴─────────┴───────────┴─────────────────────────────────────────┴─────────┴───────────────────┴────────────┴─────────────┘
+  10 rows                                                                                                              8 columns
+
+
+### Concordance des classements (Spearman = corrélation des rangs)
+┌──────────┬─────────────────────────────┬─────────────────────────────────┬──────────────────────────────┬───────────────────────┬────────────────────────┐
+│ airports │ spearman_routes_vs_operated │ spearman_routes_vs_destinations │ spearman_routes_vs_countries │ top10_common_operated │ top10_common_countries │
+│  int64   │           double            │             double              │            double            │         int64         │         int64          │
+├──────────┼─────────────────────────────┼─────────────────────────────────┼──────────────────────────────┼───────────────────────┼────────────────────────┤
+│     3199 │                        0.92 │                           0.964 │                        0.721 │                     6 │                      5 │
+└──────────┴─────────────────────────────┴─────────────────────────────────┴──────────────────────────────┴───────────────────────┴────────────────────────┘
+
+
+### Pays : 15 premiers par routes au départ
+┌─────────┬────────────────┬────────────┬──────────┬──────────┬─────────┬──────────┬─────────┐
+│   cc    │  country_name  │ routes_out │ airports │ intl_pct │ foreign │ main_hub │ hub_pct │
+│ varchar │    varchar     │   int64    │  int64   │  double  │  int64  │ varchar  │ double  │
+├─────────┼────────────────┼────────────┼──────────┼──────────┼─────────┼──────────┼─────────┤
+│ US      │ United States  │      13021 │      542 │     19.2 │      93 │ ATL      │     7.0 │
+│ CN      │ China          │       8174 │      173 │     14.7 │      63 │ PEK      │     6.5 │
+│ GB      │ United Kingdom │       2661 │       52 │     88.4 │      99 │ LHR      │    19.7 │
+│ ES      │ Spain          │       2530 │       40 │     77.1 │      73 │ BCN      │    15.5 │
+│ DE      │ Germany        │       2352 │       32 │     91.0 │      97 │ FRA      │    21.1 │
+│ FR      │ France         │       1925 │       55 │     74.9 │     115 │ CDG      │    27.2 │
+│ CA      │ Canada         │       1836 │      206 │     37.3 │      65 │ YYZ      │    17.4 │
+│ RU      │ Russia         │       1806 │      103 │     48.2 │      70 │ DME      │    17.8 │
+│ IT      │ Italy          │       1776 │       36 │     76.1 │      78 │ FCO      │    18.6 │
+│ BR      │ Brazil         │       1386 │      119 │     14.4 │      33 │ GRU      │    13.9 │
+│ IN      │ India          │       1381 │       68 │     30.8 │      49 │ DEL      │    18.8 │
+│ JP      │ Japan          │       1281 │       62 │     51.4 │      40 │ NRT      │    22.3 │
+│ AU      │ Australia      │       1112 │      113 │     30.2 │      34 │ SYD      │    18.7 │
+│ MX      │ Mexico         │       1059 │       56 │     45.7 │      25 │ MEX      │    22.9 │
+│ TR      │ Turkey         │        972 │       43 │     68.9 │      91 │ IST      │    36.4 │
+└─────────┴────────────────┴────────────┴──────────┴──────────┴─────────┴──────────┴─────────┘
+  15 rows                                                                          8 columns
+
+
+### Pays avec au moins 100 routes : les plus et les moins ouverts à l'international
+┌───────────────┬─────────────┬──────────────────┬────────────┬─────────────────────────┐
+│    groupe     │ country_iso │   country_name   │ routes_out │ international_share_pct │
+│    varchar    │   varchar   │     varchar      │   int64    │         double          │
+├───────────────┼─────────────┼──────────────────┼────────────┼─────────────────────────┤
+│ plus ouverts  │ SG          │ Singapore        │        405 │                   100.0 │
+│ plus ouverts  │ HK          │ Hong Kong        │        354 │                   100.0 │
+│ plus ouverts  │ QA          │ Qatar            │        188 │                   100.0 │
+│ plus ouverts  │ CY          │ Cyprus           │        149 │                   100.0 │
+│ plus ouverts  │ KW          │ Kuwait           │        119 │                   100.0 │
+│ moins ouverts │ PG          │ Papua New Guinea │        153 │                    11.1 │
+│ moins ouverts │ BR          │ Brazil           │       1386 │                    14.4 │
+│ moins ouverts │ CN          │ China            │       8174 │                    14.7 │
+│ moins ouverts │ PF          │ French Polynesia │        108 │                    15.7 │
+│ moins ouverts │ US          │ United States    │      13021 │                    19.2 │
+└───────────────┴─────────────┴──────────────────┴────────────┴─────────────────────────┘
+  10 rows                                                                     5 columns
+
+
+### Compagnies : 10 premiers réseaux
+┌─────────┬─────────────────────────┬────────────────┬────────┬─────────────────┬──────────────────┬──────────┬────────┬───────────────┬─────────┐
+│  iata   │          name           │    country     │ routes │ airports_served │ countries_served │ intl_pct │ med_km │ longest_route │ max_km  │
+│ varchar │         varchar         │    varchar     │ int64  │      int64      │      int64       │  double  │ double │    varchar    │ double  │
+├─────────┼─────────────────────────┼────────────────┼────────┼─────────────────┼──────────────────┼──────────┼────────┼───────────────┼─────────┤
+│ FR      │ Ryanair                 │ Ireland        │   2484 │             176 │               29 │     89.1 │ 1434.6 │ TFS-BLL       │  3698.4 │
+│ AA      │ American Airlines       │ United States  │   2352 │             433 │               96 │     36.7 │ 1372.8 │ SYD-DFW       │ 13808.2 │
+│ UA      │ United Airlines         │ United States  │   2178 │             431 │               96 │     39.1 │ 1392.4 │ HKG-EWR       │ 12959.9 │
+│ DL      │ Delta Air Lines         │ United States  │   1981 │             354 │               77 │     32.0 │ 1342.6 │ JNB-ATL       │ 13582.6 │
+│ US      │ US Airways              │ United States  │   1960 │             352 │               61 │     31.8 │ 1296.3 │ IAH-DOH       │ 12932.6 │
+│ CZ      │ China Southern Airlines │ China          │   1446 │             189 │               39 │     20.1 │ 1127.6 │ LAX-CAN       │ 11618.4 │
+│ MU      │ China Eastern Airlines  │ China          │   1251 │             218 │               34 │     26.1 │ 1077.8 │ PVG-JFK       │ 11873.7 │
+│ CA      │ Air China               │ China          │   1244 │             186 │               43 │     25.8 │ 1182.1 │ PVG-EWR       │ 11860.0 │
+│ WN      │ Southwest Airlines      │ United States  │   1146 │              95 │                7 │      1.7 │ 1269.0 │ SEA-BWI       │  3748.1 │
+│ U2      │ easyJet                 │ United Kingdom │   1130 │             128 │               35 │     87.8 │ 1215.2 │ SSH-MAN       │  4108.4 │
+└─────────┴─────────────────────────┴────────────────┴────────┴─────────────────┴──────────────────┴──────────┴────────┴───────────────┴─────────┘
+  10 rows                                                                                                                             10 columns
+
+
+[gold] OK en 2.5 s
+
+$ aws s3 ls --human-readable s3://user-r-queriaux-ece/project/openflights/gold/
+2026-12-01 17:14:59   42.9 KiB airline_network.csv
+2026-12-01 17:14:59   32.2 KiB airline_network.parquet
+2026-12-01 17:14:58  342.7 KiB airport_hubs.csv
+2026-12-01 17:14:58  195.4 KiB airport_hubs.parquet
+2026-12-01 17:14:59    9.4 KiB country_connectivity.csv
+2026-12-01 17:14:58   10.1 KiB country_connectivity.parquet
+
+[gold] code retour 0, durée 5 s
