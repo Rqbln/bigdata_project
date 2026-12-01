@@ -1,0 +1,24 @@
+airport_country,country_name,iso_code,note
+Brunei,Brunei Darussalam,BN,nom courant vs nom officiel de countries.dat
+Burma,Myanmar,MM,ancien nom
+Cape Verde,Cabo Verde,CV,ancien nom
+Congo (Brazzaville),Congo Republic,CG,libellé différent
+Congo (Kinshasa),Democratic Republic of the Congo,CD,absent de countries.dat
+East Timor,Timor-Leste,TL,ancien nom
+Faroe Islands,Faeroe Islands,FO,orthographe
+Kyrgyzstan,Kyrgyz Republic,KG,libellé différent
+Macau,Macao,MO,orthographe
+Micronesia,"Micronesia, Fed. Sts.",FM,libellé différent
+Saint Helena,St. Helena,SH,abréviation
+Saint Kitts and Nevis,St. Kitts and Nevis,KN,abréviation
+Saint Lucia,St. Lucia,LC,abréviation
+Saint Pierre and Miquelon,St. Pierre and Miquelon,PM,abréviation
+Saint Vincent and the Grenadines,St. Vincent and the Grenadines,VC,abréviation
+Svalbard,Svalbard and Jan Mayen Islands,SJ,libellé différent
+Swaziland,Eswatini,SZ,ancien nom
+Virgin Islands,U.S. Virgin Islands,VI,absent de countries.dat (aéroports STT et STX)
+Wallis and Futuna,Wallis and Futuna Islands,WF,libellé différent
+West Bank,Palestine,PS,territoire rattaché à PS
+Johnston Atoll,Johnston Atoll,UM,code ISO à \N dans countries.dat (îles mineures éloignées des États-Unis)
+Midway Islands,Midway Islands,UM,code ISO à \N dans countries.dat (îles mineures éloignées des États-Unis)
+Wake Island,Wake Island,UM,code ISO à \N dans countries.dat (îles mineures éloignées des États-Unis)
