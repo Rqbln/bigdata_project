@@ -46,8 +46,11 @@ def main():
     # ------------------------------------------------------------ réponse à la question
     show(con, "Top 10 des hubs par nombre de routes au départ",
          "SELECT rank_routes AS rk, iata, code_2014, name, country_iso AS cc, routes_out, destinations, foreign_countries,"
-         " rank_destinations AS rk_dest, rank_foreign_countries AS rk_ctry, international_share_pct AS intl_pct"
+         " rank_operated AS rk_op, rank_destinations AS rk_dest, rank_foreign_countries AS rk_ctry, international_share_pct AS intl_pct"
          " FROM airport_hubs WHERE rank_routes <= 10 ORDER BY rank_routes")
+    show(con, "Top 10 par routes opérées (hors partage de code)",
+         "SELECT rank_operated AS rk, iata, code_2014, name, country_iso AS cc, operated_routes, routes_out, rank_routes"
+         " FROM airport_hubs WHERE rank_operated <= 10 ORDER BY rank_operated, iata")
     show(con, "Top 10 par destinations distinctes",
          "SELECT rank_destinations AS rk, iata, code_2014, name, country_iso AS cc, destinations, routes_out, rank_routes"
          " FROM airport_hubs WHERE rank_destinations <= 10 ORDER BY rank_destinations, iata")
@@ -56,10 +59,13 @@ def main():
          " rank_routes FROM airport_hubs WHERE rank_foreign_countries <= 10 ORDER BY rank_foreign_countries, iata")
     show(con, "Concordance des classements (Spearman = corrélation des rangs)",
          "SELECT count(*) AS airports,"
+         " round(corr(rank_routes, rank_operated), 3) AS spearman_routes_vs_operated,"
          " round(corr(rank_routes, rank_destinations), 3) AS spearman_routes_vs_destinations,"
          " round(corr(rank_routes, rank_foreign_countries), 3) AS spearman_routes_vs_countries,"
-         " (SELECT count(*) FROM (SELECT iata FROM airport_hubs WHERE rank_routes <= 10"
-         "   INTERSECT SELECT iata FROM airport_hubs WHERE rank_foreign_countries <= 10)) AS top10_in_common"
+         " (SELECT count(*) FROM (SELECT airport_id FROM airport_hubs WHERE rank_routes <= 10 INTERSECT"
+         "   SELECT airport_id FROM airport_hubs WHERE rank_operated <= 10)) AS top10_common_operated,"
+         " (SELECT count(*) FROM (SELECT airport_id FROM airport_hubs WHERE rank_routes <= 10 INTERSECT"
+         "   SELECT airport_id FROM airport_hubs WHERE rank_foreign_countries <= 10)) AS top10_common_countries"
          " FROM airport_hubs")
     show(con, "Pays : 15 premiers par routes au départ",
          "SELECT country_iso AS cc, country_name, routes_out, airports_with_departures AS airports,"

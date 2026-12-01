@@ -139,7 +139,7 @@ def main():
         else:
             seen.add((code, al_id, src, dst))
             a, b = airports[src], airports[dst]
-            valid.append({"airline_id": as_int(al_id), "src": src, "dst": dst,
+            valid.append({"airline_id": as_int(al_id), "src": src, "dst": dst, "codeshare": codeshare == "Y",
                           "src_iso": a["iso"], "dst_iso": b["iso"],
                           "km": haversine(a["lat"], a["lon"], b["lat"], b["lon"]),
                           "vincenty": vincenty(a["lat"], a["lon"], b["lat"], b["lon"])})
@@ -161,6 +161,7 @@ def main():
     for aid, rows in out.items():
         intl = [r for r in rows if r["src_iso"] != r["dst_iso"]]
         mine[aid] = {"routes_out": len(rows), "routes_in": arrivals[aid],
+                     "operated_routes": sum(not r["codeshare"] for r in rows),
                      "destinations": len({r["dst"] for r in rows}),
                      "foreign_countries": len({r["dst_iso"] for r in intl}),
                      "international_routes": len(intl),
@@ -169,8 +170,9 @@ def main():
     check("airport_hubs : même ensemble d'aéroports", len(mine), len(gold), set(mine) == set(gold))
     mismatches = [aid for aid in mine if aid in gold and any(
         int(gold[aid][k]) != mine[aid][k]
-        for k in ("routes_out", "routes_in", "destinations", "foreign_countries", "international_routes"))]
-    check("airport_hubs : 5 compteurs identiques sur toutes les lignes (aéroports en écart)", 0, len(mismatches))
+        for k in ("routes_out", "operated_routes", "routes_in", "destinations", "foreign_countries",
+                  "international_routes"))]
+    check("airport_hubs : 6 compteurs identiques sur toutes les lignes (aéroports en écart)", 0, len(mismatches))
     dist_gap = max(abs(float(gold[aid]["median_distance_km"]) - mine[aid]["median_distance_km"])
                    for aid in mine if aid in gold)
     check("airport_hubs : écart max sur la distance médiane (km, tolérance arrondi 0,1)", "<= 0.1",

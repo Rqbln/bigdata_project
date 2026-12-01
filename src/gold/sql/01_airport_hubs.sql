@@ -1,5 +1,5 @@
 -- Hubs : une ligne par aéroport ayant au moins une route au départ.
--- Trois métriques de centralité, et le rang de l'aéroport selon chacune d'elles.
+-- Quatre métriques de centralité, et le rang de l'aéroport selon chacune d'elles.
 CREATE OR REPLACE TABLE airport_hubs AS
 WITH codes AS (  -- code porté par les routes de 2014 (peut différer du code IATA actuel)
     SELECT src_airport_id, src_code,
@@ -9,6 +9,7 @@ WITH codes AS (  -- code porté par les routes de 2014 (peut différer du code I
     SELECT src_airport_id AS airport_id,
            any_value(c.src_code)                                           AS code_2014,
            count(*)                                                        AS routes_out,
+           count(*) FILTER (WHERE NOT codeshare)                           AS operated_routes,
            count(DISTINCT dst_airport_id)                                  AS destinations,
            count(DISTINCT dst_country_iso) FILTER (WHERE is_international) AS foreign_countries,
            count(DISTINCT coalesce(CAST(airline_id AS VARCHAR), airline_code)) AS airlines,
@@ -25,6 +26,7 @@ WITH codes AS (  -- code porté par les routes de 2014 (peut différer du code I
 )
 SELECT a.airport_id, a.iata, d.code_2014, a.icao, a.name, a.city, a.country_name, a.country_iso,
        d.routes_out,
+       d.operated_routes,
        coalesce(r.routes_in, 0)                                 AS routes_in,
        d.destinations,
        d.foreign_countries,
@@ -33,6 +35,7 @@ SELECT a.airport_id, a.iata, d.code_2014, a.icao, a.name, a.city, a.country_name
        round(100.0 * d.international_routes / d.routes_out, 1)  AS international_share_pct,
        d.median_distance_km,
        rank() OVER (ORDER BY d.routes_out DESC)                 AS rank_routes,
+       rank() OVER (ORDER BY d.operated_routes DESC)            AS rank_operated,
        rank() OVER (ORDER BY d.destinations DESC)               AS rank_destinations,
        rank() OVER (ORDER BY d.foreign_countries DESC)          AS rank_foreign_countries
 FROM departures d
