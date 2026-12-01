@@ -1,0 +1,53 @@
+# Job d'ingestion raw : télécharge OpenFlights (commit figé), vérifie les SHA-256, dépose sur S3.
+# Prérequis créés par src/run_pipeline.sh (jamais versionnés) :
+#   - ConfigMap ingest-config  : LAB_BUCKET_NAME, INGEST_DATE, PROJECT_PREFIX, AWS_ENDPOINT_URL, AWS_DEFAULT_REGION
+#   - ConfigMap ingest-script  : src/ingest/ingest_raw.sh
+#   - Secret    s3-credentials : AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN (jeton STS d'Onyxia)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: openflights-ingest
+  labels:
+    app.kubernetes.io/part-of: bigdata-project
+    app.kubernetes.io/component: ingest-raw
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: bigdata-project
+        app.kubernetes.io/component: ingest-raw
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ingest
+          image: amazon/aws-cli:2.42.7
+          command: ["sh", "/scripts/ingest_raw.sh"]
+          envFrom:
+            - configMapRef:
+                name: ingest-config
+            - secretRef:
+                name: s3-credentials
+          # Le quota onyxia-quota impose limits.cpu ; le service VS Code consomme déjà 3 CPU / 3000Mi sur 4 CPU / 4Gi
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+            - name: work
+              mountPath: /tmp
+      volumes:
+        - name: script
+          configMap:
+            name: ingest-script
+        - name: work
+          emptyDir:
+            sizeLimit: 64Mi
