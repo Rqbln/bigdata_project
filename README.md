@@ -1,6 +1,6 @@
 # Hubs du réseau aérien mondial : pipeline OpenFlights sur Onyxia
 
-**Auteurs** : QUERIAUX Robin ; NOM2 Prénom2
+**Auteur** : QUERIAUX Robin (groupe 31, projet réalisé seul)
 
 **Prérequis** : un service `vscode-pyspark` d'Onyxia (Spark 4.1, `kubectl`, `aws` CLI ≥ 2.13, `uv`, Python 3) avec le bucket personnel S3 (`$KUBERNETES_NAMESPACE`). Le service doit avoir accès à Internet (GitHub et PyPI). Le quota `onyxia-quota` doit laisser 500m CPU et 256Mi libres pour le Job d'ingestion. Aucun identifiant n'est versionné : le jeton STS du service est transmis au Job par un Secret éphémère.
 
@@ -20,7 +20,7 @@
 **Reproduction** (terminal du service VS Code, environ 3 minutes) :
 
 ```bash
-cd ~/work && git clone https://github.com/<compte>/bigdata_project.git && cd bigdata_project
+cd ~/work && git clone https://github.com/Rqbln/bigdata_project.git && cd bigdata_project
 bash src/run_pipeline.sh            # ingest -> silver -> gold -> verify -> bench -> evidence
 ```
 
